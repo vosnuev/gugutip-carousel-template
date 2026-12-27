@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구구팁 캐러셀 템플릿</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR',sans-serif;background:#111;color:#fff}
+.wrap{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+.panel{padding:20px;background:#1b1b1b;overflow:auto}
+.panel h1{font-size:20px;margin:0 0 4px}.panel p{color:#aaa;font-size:13px;line-height:1.5}
+label{display:block;font-size:12px;color:#bbb;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#262626;color:#fff}
+textarea{min-height:74px;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{padding:11px;border:0;border-radius:10px;background:#333;color:#fff;cursor:pointer;font-weight:700}
+button.on{background:#fff;color:#111}button.primary{background:#ff4d6d;color:#fff;width:100%;margin-top:18px;padding:14px}
+.stage{display:flex;align-items:center;justify-content:center;padding:28px;background:#0a0a0a}
+.card{position:relative;width:min(520px,92vw);aspect-ratio:4/5;overflow:hidden;border-radius:18px;background:#333;box-shadow:0 20px 60px #000}
+.card img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 42%,transparent 68%)}
+.txt{position:absolute;left:7%;right:7%;bottom:7%;text-align:left}
+.kicker{display:inline-block;background:#fff;color:#111;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:900;margin-bottom:12px}
+.title{font-size:52px;line-height:1.08;font-weight:900;letter-spacing:-2px;white-space:pre-line;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.sub{margin-top:12px;font-size:20px;line-height:1.45;font-weight:700;white-space:pre-line}
+.handle{position:absolute;top:5%;left:7%;font-size:14px;font-weight:900;text-shadow:0 1px 10px #000}
+.page{position:absolute;top:5%;right:7%;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
+/* A 크뉴 매거진형 */
+.card.a .title{font-family:'Noto Serif KR',serif;font-size:54px}
+.card.a .kicker{background:#ff4d6d;color:#fff;border-radius:4px}
+/* B mirra 장소소개형 */
+.card.b .txt{bottom:9%}.card.b .title{font-size:56px}.card.b .kicker{background:transparent;color:#ffe66d;padding:0;font-size:16px}
+/* C 카카오 주아형 */
+.card.c .title{font-family:'Jua',sans-serif;font-weight:400;letter-spacing:0;font-size:58px}
+.card.c .sub{font-family:'Jua',sans-serif;font-weight:400}
+.card.c .kicker{background:#ffe66d}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}.panel{order:2}}
+</style></head><body><div class="wrap">
+<div class="panel"><h1>구구팁 캐러셀 템플릿</h1><p>크뉴 매거진형 · mirra 장소소개형 · 카카오 주아형<br>사진과 문구만 바꾸면 1080×1350 PNG로 저장돼요</p>
+<label>템플릿</label><div class="btns"><button data-s="a" class="on">A 매거진</button><button data-s="b">B 장소소개</button><button data-s="c">C 주아</button></div>
+<label>사진</label><input type="file" id="file" accept="image/*">
+<label>상단 핸들</label><input id="handle" value="@xoxottt3">
+<label>페이지</label><input id="page" value="1 / 3">
+<label>키커</label><input id="kicker" value="겨울 간식 추천">
+<label>제목</label><textarea id="title">겨울엔 역시
+이거지</textarea>
+<label>설명 왼쪽 정렬 · 명사형 종결</label><textarea id="sub">추운 날 생각나는
+따뜻한 간식 모음</textarea>
+<button class="primary" id="save">PNG 저장 1080×1350</button></div>
+<div class="stage"><div class="card a" id="card"><img class="bg" id="bg"><div class="grad"></div>
+<div class="handle" id="vHandle"></div><div class="page" id="vPage"></div>
+<div class="txt"><div class="kicker" id="vKicker"></div><div class="title" id="vTitle"></div><div class="sub" id="vSub"></div></div>
+</div></div></div>
+<canvas id="cv" width="1080" height="1350" hidden></canvas>
+<script>
+const $=id=>document.getElementById(id);let style='a',img=new Image();img.crossOrigin='anonymous';
+img.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=1200';
+function render(){$('card').className='card '+style;$('bg').src=img.src;
+vHandle.textContent=handle.value;vPage.textContent=page.value;vKicker.textContent=kicker.value;vTitle.textContent=title.value;vSub.textContent=sub.value}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{style=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));render()});
+['handle','page','kicker','title','sub'].forEach(id=>$(id).oninput=render);
+file.onchange=e=>{img.src=URL.createObjectURL(e.target.files[0]);img.onload=render};
+function wrap(ctx,text,x,y,lh){text.split('\n').forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return y+text.split('\n').length*lh}
+save.onclick=()=>{const c=cv,x=c.getContext('2d');const s=Math.max(1080/img.width,1350/img.height);
+x.drawImage(img,(1080-img.width*s)/2,(1350-img.height*s)/2,img.width*s,img.height*s);
+const g=x.createLinearGradient(0,600,0,1350);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+x.fillStyle='#fff';x.textAlign='left';x.font='900 30px "Noto Sans KR"';x.fillText(handle.value,76,86);
+x.textAlign='right';x.fillText(page.value,1004,86);x.textAlign='left';
+x.font='900 30px "Noto Sans KR"';x.fillStyle=style==='b'?'#ffe66d':'#fff';x.fillText(kicker.value,76,940);
+x.fillStyle='#fff';x.font=style==='a'?'900 104px "Noto Serif KR"':style==='c'?'400 112px Jua':'900 108px "Noto Sans KR"';
+let y=wrap(x,title.value,76,1050,116);x.font=style==='c'?'400 42px Jua':'700 40px "Noto Sans KR"';wrap(x,sub.value,76,y+18,56);
+const a=document.createElement('a');a.download='carousel-1080x1350.png';a.href=c.toDataURL('image/png');a.click()};
+render();
+</script></body></html>
